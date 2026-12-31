@@ -183,7 +183,13 @@ void SpectrumAnalyzerEditor::updateMeters()
     float levelR = audioProcessor.getOutputLevelR();
     meterPanel.setOutputLevelL(levelL);
     meterPanel.setOutputLevelR(levelR);
-    meterPanel.setRmsLevel(audioProcessor.getRmsLevel());
+    const float rms = audioProcessor.getRmsLevel();
+    meterPanel.setRmsLevel(rms);
+    if (std::abs(rms - paintedRms) >= 0.05f)
+    {
+        paintedRms = rms;
+        repaint(getWidth() - 80, getHeight() - 92, 70, 18); // the RMS value in paint()
+    }
 
     outputMeterL.setLevel(levelL);
     outputMeterR.setLevel(levelR);

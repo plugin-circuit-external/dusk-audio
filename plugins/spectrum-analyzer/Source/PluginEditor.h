@@ -58,6 +58,7 @@ private:
     //==========================================================================
     void setupAttachments();
     void updateMeters();
+    float paintedRms = -100.0f;
 
     void showSupportersPanel();
     void hideSupportersPanel();
