@@ -1,8 +1,8 @@
 diff --git a/cmake/circuit-forge-dpf.cmake b/cmake/circuit-forge-dpf.cmake
-index 2377e72..f1162f6 100644
+index 2377e72..ce0ebf3 100644
 --- a/cmake/circuit-forge-dpf.cmake
 +++ b/cmake/circuit-forge-dpf.cmake
-@@ -6,21 +6,57 @@
+@@ -6,21 +6,60 @@
  #   circuit_forge_dpf_editor(<target> BUNDLE <dir> INFO <folder> [PAGE <index.html>] [UI gles2|gles3])
  #       <target> holds the plugin's UI sources. Adds DGL, the UI wrapper (editor.cpp) and the page's script.
  #
@@ -52,6 +52,9 @@ index 2377e72..f1162f6 100644
  # The editor compiles a copy of DPF with the fixes for DGL's GLES backend: the plugin's own checkout stays as it is
  function(_circuit_forge_dpf_patched out)
      set(copy "${CMAKE_BINARY_DIR}/dpf")
++    if(NOT _dpf_name STREQUAL "dpf")
++        set(copy "${CMAKE_BINARY_DIR}/DAF") # port-metadata.py takes the name of the folder
++    endif()
      file(REMOVE_RECURSE "${copy}.new")
 -    file(COPY "${CIRCUIT_FORGE_DPF}/dgl" "${CIRCUIT_FORGE_DPF}/distrho" "${CIRCUIT_FORGE_DPF}/LICENSE" DESTINATION "${copy}.new" PATTERN ".git" EXCLUDE)
 +    file(COPY "${CIRCUIT_FORGE_DPF}/dgl" "${CIRCUIT_FORGE_DPF}/${_dpf_folder}" "${CIRCUIT_FORGE_DPF}/LICENSE" DESTINATION "${copy}.new" PATTERN ".git" EXCLUDE)
@@ -62,7 +65,7 @@ index 2377e72..f1162f6 100644
      foreach(candidate IN LISTS candidates)
          execute_process(COMMAND patch -p1 --forward --batch --dry-run --input "${candidate}" WORKING_DIRECTORY "${copy}.new"
              RESULT_VARIABLE failed OUTPUT_QUIET ERROR_QUIET)
-@@ -29,7 +65,7 @@ function(_circuit_forge_dpf_patched out)
+@@ -29,7 +68,7 @@ function(_circuit_forge_dpf_patched out)
          endif()
      endforeach()
      if(NOT patch)
@@ -71,7 +74,7 @@ index 2377e72..f1162f6 100644
      endif()
      execute_process(COMMAND patch -p1 --forward --batch --input "${patch}" WORKING_DIRECTORY "${copy}.new"
          OUTPUT_QUIET COMMAND_ERROR_IS_FATAL ANY)
-@@ -40,16 +76,21 @@ function(_circuit_forge_dpf_patched out)
+@@ -40,16 +79,21 @@ function(_circuit_forge_dpf_patched out)
  endfunction()
  
  function(_circuit_forge_dpf_common target info dpf)
@@ -97,7 +100,7 @@ index 2377e72..f1162f6 100644
      _circuit_forge_dpf_common(${target} "${ARG_INFO}" "${CIRCUIT_FORGE_DPF}")
      circuit_forge_module(${target} BUNDLE "${ARG_BUNDLE}")
  endfunction()
-@@ -65,7 +106,8 @@ function(circuit_forge_dpf_editor target)
+@@ -65,7 +109,8 @@ function(circuit_forge_dpf_editor target)
      string(TOUPPER "${ARG_UI}" gles)
      _circuit_forge_dpf_patched(dpf)
      set(src "${dpf}/dgl/src")

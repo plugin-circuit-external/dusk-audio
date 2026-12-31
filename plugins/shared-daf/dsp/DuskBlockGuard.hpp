@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Dusk Audio, GNU GPL v3.0 or later.
+// Copyright (C) 2026 Valentin Ackva (Plugin Circuit), GNU GPL v3.0 or later.
 // Keeps bad samples out of an engine with memory, and loud ones out of the host: a sample that isn't a finite number becomes 0,
 // the rest stays below 100 (+40 dBFS) on the way in and out. Below that nothing changes, bit for bit.
 #pragma once

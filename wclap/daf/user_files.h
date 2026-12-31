@@ -4,7 +4,7 @@
 
         module, opening():        sendAll()
         page, before the UI:      receive(), so that the UI's constructor finds them
-        page, a few times a second: sendChanges()
+        page, after saving:       sendChanges()
         module, receive():        receive()
 
     Main thread only. Frame: u32 length of the name, the name in UTF-8, the contents. Empty contents delete the file.

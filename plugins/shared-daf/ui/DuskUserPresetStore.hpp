@@ -31,6 +31,11 @@
 namespace duskdaf
 {
 
+#if defined(__EMSCRIPTEN__)
+// The folder is in the web page's memory: this sends what has changed to the plugin (wclap/).
+void userPresetsScanned();
+#endif
+
 // Keep the path used by the shipped DAF plugins. In particular, macOS stays
 // under ~/.config even when XDG_CONFIG_HOME is present, so an update cannot
 // orphan an existing preset library.
@@ -387,6 +392,10 @@ void scanUserPresets(const std::filesystem::path& directory,
     }
     std::sort(presets.begin(), presets.end(),
               [](const Preset& a, const Preset& b) { return a.name < b.name; });
+   #if defined(__EMSCRIPTEN__)
+    // Every editor scans right after it has saved or deleted a preset.
+    userPresetsScanned();
+   #endif
 }
 
 } // namespace duskdaf

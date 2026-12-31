@@ -4,11 +4,10 @@
 #include "editor.h"
 
 #include "../daf/user_files.h"
+#include "DuskUserPresetStore.hpp"
 #include "FourKEQAccess.hpp"
 #include "FourKEQDSP.hpp"
 #include "frames.h"
-
-#include <emscripten/eventloop.h>
 
 #include <cstdlib>
 #include <cstring>
@@ -74,15 +73,11 @@ float fourKEQGetOutputPeakR (void*) noexcept { return peaks[3]; }
 const duskaudio::SpectrumRing* fourKEQGetPreSpectrum (void*) noexcept { return spectrumOf (true); }
 const duskaudio::SpectrumRing* fourKEQGetPostSpectrum (void*) noexcept { return spectrumOf (false); }
 
-void wclap_dpf::receiveBeforeUi (uint8_t type, const uint8_t* payload, size_t size)
+/** Called by DuskUserPresetStore.hpp right after a preset was saved: a moment later the page may be closed. */
+void duskdaf::userPresetsScanned()
 {
-    receiveFrame (type, payload, size);
-
-    static const auto started = emscripten_set_interval ([] (void*)
-    {
-        files().sendChanges ([] (const auto& frame) { wclap_dpf::sendToPlugin (kFile, frame.data(), frame.size()); });
-    }, 250.0, nullptr);
-    (void) started;
+    files().sendChanges ([] (const auto& frame) { wclap_dpf::sendToPlugin (kFile, frame.data(), frame.size()); });
 }
 
+void wclap_dpf::receiveBeforeUi (uint8_t type, const uint8_t* payload, size_t size) { receiveFrame (type, payload, size); }
 void wclap_dpf::receiveFromPlugin (uint8_t type, const uint8_t* payload, size_t size) { receiveFrame (type, payload, size); }
