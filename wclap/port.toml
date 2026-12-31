@@ -7,33 +7,33 @@ homepage = "https://dusk-audio.github.io"
 own = ["plugins/shared-daf"] # its licence file is a list for all plugins; what is inside of a bundle is below
 
 [bundle.4k-eq-2]
-version = "1.0.6"
 title = "4K EQ 2"
 description = "Four-band console equalizer with filters, two voicings and saturation"
+version = "1.0.6"
 homepage = "https://dusk-audio.github.io/plugins/4k-eq-2"
 
 [bundle.spectrum-analyzer]
-version = "1.0.2"
 title = "Spectrum Analyzer"
 description = "FFT spectrum analyzer with loudness, true peak and correlation meters"
+version = "1.0.2"
 homepage = "https://dusk-audio.github.io/plugins/spectrum-analyzer"
 
 [bundle.tapemachine-2]
-version = "1.0.14"
 title = "TapeMachine 2"
 description = "Two tape machines with four speeds, four tapes and head equalizers"
+version = "1.0.14"
 homepage = "https://dusk-audio.github.io/plugins/tapemachine-2"
 
 [bundle.tape-echo-2]
-version = "1.1.0"
 title = "Tape Echo 2"
 description = "Tape echo with three heads, spring reverb and wow and flutter"
+version = "1.1.0"
 homepage = "https://dusk-audio.github.io/plugins/tape-echo-2"
 
 [bundle.ring-out]
-version = "1.1.1"
 title = "Ring Out"
 description = "Finds feedback in monitors and PA and removes it with up to 20 notches"
+version = "1.1.1"
 homepage = "https://dusk-audio.github.io/plugins/ring-out"
 
 [bundle.4k-eq-2.upstream]
