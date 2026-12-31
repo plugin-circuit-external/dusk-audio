@@ -12,7 +12,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/../daf/circuit-forge-daf.cmake")
 if(EMSCRIPTEN)
     # The original takes a bold face of the system's: this is the first one it looks for
     set(font "${FONTS}/LiberationSans-Bold.ttf")
-    add_executable(plugin "${HERE}/editor.cpp" "${SOURCE}/FourKEQUI.cpp" "${CIRCUIT_FORGE_DPF}/widgets/imgui/DearImGui.cpp")
+    add_executable(plugin "${HERE}/editor.cpp" "${SOURCE}/FourKEQUI.cpp" "${CMAKE_CURRENT_LIST_DIR}/../daf/DearImGui.cpp")
     target_link_options(plugin PRIVATE "SHELL:--embed-file \"${font}@/usr/share/fonts/truetype/LiberationSans-Bold.ttf\"")
     set_property(TARGET plugin APPEND PROPERTY LINK_DEPENDS "${font}")
 else()
