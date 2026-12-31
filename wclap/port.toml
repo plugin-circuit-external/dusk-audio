@@ -1,39 +1,65 @@
-version = "1.0.0"
+version = "1.0.0" # of the release; every plugin has its own
 title = "Dusk Audio plugins"
 description = "Effects by Dusk Audio"
 authors = ["Dusk Audio"]
 license = "GPL-3.0-or-later"
 homepage = "https://dusk-audio.github.io"
+own = ["plugins/shared-daf"] # its licence file is a list for all plugins; what is inside of a bundle is below
 
 [bundle.4k-eq-2]
+version = "1.0.6"
 title = "4K EQ 2"
 description = "Four-band console equalizer with filters, two voicings and saturation"
 homepage = "https://dusk-audio.github.io/plugins/4k-eq-2"
 
 [bundle.spectrum-analyzer]
+version = "1.0.2"
 title = "Spectrum Analyzer"
 description = "FFT spectrum analyzer with loudness, true peak and correlation meters"
 homepage = "https://dusk-audio.github.io/plugins/spectrum-analyzer"
 
 [bundle.tapemachine-2]
+version = "1.0.14"
 title = "TapeMachine 2"
 description = "Two tape machines with four speeds, four tapes and head equalizers"
 homepage = "https://dusk-audio.github.io/plugins/tapemachine-2"
 
 [bundle.tape-echo-2]
+version = "1.1.0"
 title = "Tape Echo 2"
 description = "Tape echo with three heads, spring reverb and wow and flutter"
 homepage = "https://dusk-audio.github.io/plugins/tape-echo-2"
 
 [bundle.ring-out]
+version = "1.1.1"
 title = "Ring Out"
 description = "Finds feedback in monitors and PA and removes it with up to 20 notches"
 homepage = "https://dusk-audio.github.io/plugins/ring-out"
 
-[upstream]
+[bundle.4k-eq-2.upstream]
 repository = "https://github.com/dusk-audio/dusk-audio-plugins"
 commit = "a5c95a56a30cc3af6a61568bf571382362d9f71c"
-changes = "Built for WebAssembly, with the editor as a separate web module. Bad samples can't silence a plugin, the loudness meter needs far less processing and allocates no memory while playing, and the crash log and its link are left out."
+changes = "Built for WebAssembly, with the editor as a separate web module. Samples that aren't finite numbers can't silence it any more. The crash log and its link are left out. Made from a commit after the author's 1.0.6: the editor and files shared with other plugins are newer."
+
+[bundle.spectrum-analyzer.upstream]
+repository = "https://github.com/dusk-audio/dusk-audio-plugins"
+commit = "a5c95a56a30cc3af6a61568bf571382362d9f71c"
+changes = "Built for WebAssembly, with the editor as a separate web module. The loudness meter needs far less processing and allocates no memory while playing, and samples that aren't finite numbers can't spoil the meters any more. Made from a commit after the author's 1.0.2: files shared with other plugins are newer."
+
+[bundle.tapemachine-2.upstream]
+repository = "https://github.com/dusk-audio/dusk-audio-plugins"
+commit = "a5c95a56a30cc3af6a61568bf571382362d9f71c"
+changes = "Built for WebAssembly, with the editor as a separate web module. Samples that aren't finite numbers can't silence it any more. The crash log and its link are left out."
+
+[bundle.tape-echo-2.upstream]
+repository = "https://github.com/dusk-audio/dusk-audio-plugins"
+commit = "a5c95a56a30cc3af6a61568bf571382362d9f71c"
+changes = "Built for WebAssembly, with the editor as a separate web module. Samples that aren't finite numbers can't silence it any more. The crash log and its link are left out. Made from a commit after the author's 1.1.0: a few files of the editor that it shares with other plugins are newer."
+
+[bundle.ring-out.upstream]
+repository = "https://github.com/dusk-audio/dusk-audio-plugins"
+commit = "a5c95a56a30cc3af6a61568bf571382362d9f71c"
+changes = "Built for WebAssembly, with the editor as a separate web module. Samples that aren't finite numbers can't silence it any more. The crash log and its link are left out. Made from a commit after the author's 1.1.1: files shared with other plugins are newer."
 
 # In place of the bold font of the system that the original looks for
 [[bundle.4k-eq-2.component]]
@@ -42,6 +68,7 @@ kind = "font"
 license = "OFL-1.1"
 url = "https://github.com/liberationfonts/liberation-fonts"
 note = "version 2.1.5, in place of the system's font"
+copyright = ["Digitized data copyright (c) 2010 Google Corporation", "Copyright (c) 2012 Red Hat, Inc."]
 paths = ["wclap/fonts/LiberationSans-Bold.ttf"]
 notice = ["wclap/fonts/OFL-Liberation.txt"]
 
@@ -50,9 +77,31 @@ notice = ["wclap/fonts/OFL-Liberation.txt"]
 name = "DAF widgets"
 license = "ISC"
 url = "https://github.com/dusk-audio/DAF"
+revision = "ed518bbdb5bcfd53d8319fdeadb9e9f290098190"
 copyright = ["Copyright (C) 2021 Jean Pierre Cimalando", "Copyright (C) 2021-2025 Filipe Coelho", "Copyright (C) 2026 Dusk Audio"]
 paths = ["external/DAF/widgets/imgui/DearImGui.cpp", "external/DAF/widgets/imgui/DearImGui.hpp", "external/DAF/widgets/imgui/ImGuiNativeCursor.hpp"]
 notice = ["external/DAF/widgets/imgui/DearImGui.cpp"]
+
+[[bundle.4k-eq-2.component]]
+name = "Dear ImGui"
+license = "MIT"
+url = "https://github.com/ocornut/imgui"
+revision = "1.91.1b"
+paths = ["external/DAF/widgets/imgui/DearImGui"]
+
+[[bundle.4k-eq-2.component]]
+name = "imgui-knobs"
+license = "MIT"
+url = "https://github.com/altschuler/imgui-knobs"
+revision = "1126a5f8c71dea5d8b228144db4957a8a265b02b"
+paths = ["external/DAF/widgets/imgui/DearImGuiKnobs"]
+
+[[bundle.4k-eq-2.component]]
+name = "imgui_toggle"
+license = "0BSD"
+url = "https://github.com/cmdwtf/imgui_toggle"
+revision = "d8bdab58d926ebef6769a8f22041448b5591cdf2"
+paths = ["external/DAF/widgets/imgui/DearImGuiToggle"]
 
 # Compiled into DAF's Resources.cpp
 [[bundle.4k-eq-2.component]]
@@ -87,6 +136,7 @@ kind = "font"
 license = "OFL-1.1"
 url = "https://github.com/liberationfonts/liberation-fonts"
 note = "version 2.1.5, in place of the system's font"
+copyright = ["Digitized data copyright (c) 2010 Google Corporation", "Copyright (c) 2012 Red Hat, Inc."]
 paths = ["wclap/fonts/LiberationSans-Bold.ttf"]
 notice = ["wclap/fonts/OFL-Liberation.txt"]
 
@@ -94,9 +144,31 @@ notice = ["wclap/fonts/OFL-Liberation.txt"]
 name = "DAF widgets"
 license = "ISC"
 url = "https://github.com/dusk-audio/DAF"
+revision = "ed518bbdb5bcfd53d8319fdeadb9e9f290098190"
 copyright = ["Copyright (C) 2021 Jean Pierre Cimalando", "Copyright (C) 2021-2025 Filipe Coelho", "Copyright (C) 2026 Dusk Audio"]
 paths = ["external/DAF/widgets/imgui/DearImGui.cpp", "external/DAF/widgets/imgui/DearImGui.hpp", "external/DAF/widgets/imgui/ImGuiNativeCursor.hpp"]
 notice = ["external/DAF/widgets/imgui/DearImGui.cpp"]
+
+[[bundle.tapemachine-2.component]]
+name = "Dear ImGui"
+license = "MIT"
+url = "https://github.com/ocornut/imgui"
+revision = "1.91.1b"
+paths = ["external/DAF/widgets/imgui/DearImGui"]
+
+[[bundle.tapemachine-2.component]]
+name = "imgui-knobs"
+license = "MIT"
+url = "https://github.com/altschuler/imgui-knobs"
+revision = "1126a5f8c71dea5d8b228144db4957a8a265b02b"
+paths = ["external/DAF/widgets/imgui/DearImGuiKnobs"]
+
+[[bundle.tapemachine-2.component]]
+name = "imgui_toggle"
+license = "0BSD"
+url = "https://github.com/cmdwtf/imgui_toggle"
+revision = "d8bdab58d926ebef6769a8f22041448b5591cdf2"
+paths = ["external/DAF/widgets/imgui/DearImGuiToggle"]
 
 [[bundle.tapemachine-2.component]]
 name = "DejaVu Sans"
@@ -126,9 +198,31 @@ notice = ["plugins/shared-daf/fonts/BarlowCondensed/OFL.txt"]
 name = "DAF widgets"
 license = "ISC"
 url = "https://github.com/dusk-audio/DAF"
+revision = "ed518bbdb5bcfd53d8319fdeadb9e9f290098190"
 copyright = ["Copyright (C) 2021 Jean Pierre Cimalando", "Copyright (C) 2021-2025 Filipe Coelho", "Copyright (C) 2026 Dusk Audio"]
 paths = ["external/DAF/widgets/imgui/DearImGui.cpp", "external/DAF/widgets/imgui/DearImGui.hpp", "external/DAF/widgets/imgui/ImGuiNativeCursor.hpp"]
 notice = ["external/DAF/widgets/imgui/DearImGui.cpp"]
+
+[[bundle.tape-echo-2.component]]
+name = "Dear ImGui"
+license = "MIT"
+url = "https://github.com/ocornut/imgui"
+revision = "1.91.1b"
+paths = ["external/DAF/widgets/imgui/DearImGui"]
+
+[[bundle.tape-echo-2.component]]
+name = "imgui-knobs"
+license = "MIT"
+url = "https://github.com/altschuler/imgui-knobs"
+revision = "1126a5f8c71dea5d8b228144db4957a8a265b02b"
+paths = ["external/DAF/widgets/imgui/DearImGuiKnobs"]
+
+[[bundle.tape-echo-2.component]]
+name = "imgui_toggle"
+license = "0BSD"
+url = "https://github.com/cmdwtf/imgui_toggle"
+revision = "d8bdab58d926ebef6769a8f22041448b5591cdf2"
+paths = ["external/DAF/widgets/imgui/DearImGuiToggle"]
 
 [[bundle.tape-echo-2.component]]
 name = "DejaVu Sans"
@@ -158,9 +252,31 @@ notice = ["plugins/shared-daf/fonts/BarlowCondensed/OFL.txt"]
 name = "DAF widgets"
 license = "ISC"
 url = "https://github.com/dusk-audio/DAF"
+revision = "ed518bbdb5bcfd53d8319fdeadb9e9f290098190"
 copyright = ["Copyright (C) 2021 Jean Pierre Cimalando", "Copyright (C) 2021-2025 Filipe Coelho", "Copyright (C) 2026 Dusk Audio"]
 paths = ["external/DAF/widgets/imgui/DearImGui.cpp", "external/DAF/widgets/imgui/DearImGui.hpp", "external/DAF/widgets/imgui/ImGuiNativeCursor.hpp"]
 notice = ["external/DAF/widgets/imgui/DearImGui.cpp"]
+
+[[bundle.ring-out.component]]
+name = "Dear ImGui"
+license = "MIT"
+url = "https://github.com/ocornut/imgui"
+revision = "1.91.1b"
+paths = ["external/DAF/widgets/imgui/DearImGui"]
+
+[[bundle.ring-out.component]]
+name = "imgui-knobs"
+license = "MIT"
+url = "https://github.com/altschuler/imgui-knobs"
+revision = "1126a5f8c71dea5d8b228144db4957a8a265b02b"
+paths = ["external/DAF/widgets/imgui/DearImGuiKnobs"]
+
+[[bundle.ring-out.component]]
+name = "imgui_toggle"
+license = "0BSD"
+url = "https://github.com/cmdwtf/imgui_toggle"
+revision = "d8bdab58d926ebef6769a8f22041448b5591cdf2"
+paths = ["external/DAF/widgets/imgui/DearImGuiToggle"]
 
 [[bundle.ring-out.component]]
 name = "DejaVu Sans"
