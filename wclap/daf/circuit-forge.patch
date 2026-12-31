@@ -350,10 +350,10 @@ index f6085cb..995f3fe 100644
  
 diff --git a/patches/daf-ed518bb-gles.patch b/patches/daf-ed518bb-gles.patch
 new file mode 100644
-index 0000000..f5ef616
+index 0000000..2afe655
 --- /dev/null
 +++ b/patches/daf-ed518bb-gles.patch
-@@ -0,0 +1,424 @@
+@@ -0,0 +1,439 @@
 +diff --git a/dgl/TopLevelWidget.hpp b/dgl/TopLevelWidget.hpp
 +index 104ee21..c6532f1 100644
 +--- a/dgl/TopLevelWidget.hpp
@@ -537,7 +537,7 @@ index 0000000..f5ef616
 + {
 +     return pData->window.getScaleFactor();
 +diff --git a/dgl/src/pugl-extra/wasm.c b/dgl/src/pugl-extra/wasm.c
-+index 2fad981..9b89c90 100644
++index 2fad981..fcfa175 100644
 +--- a/dgl/src/pugl-extra/wasm.c
 ++++ b/dgl/src/pugl-extra/wasm.c
 +@@ -7,8 +7,10 @@
@@ -670,7 +670,22 @@ index 0000000..f5ef616
 +     free(view->impl->timers);
 +     free(view->impl);
 +   }
-+@@ -1005,28 +1008,14 @@ puglSetWindowSize(PuglView* const view, const unsigned width, const unsigned hei
++@@ -910,6 +913,14 @@ puglGrabFocus(PuglView*)
++   return PUGL_FAILURE;
++ }
++ 
+++bool
+++puglHasFocus(const PuglView* const view)
+++{
+++  return EM_ASM_INT({
+++    return document.activeElement === document.querySelector(UTF8ToString($0)) ? 1 : 0;
+++  }, view->world->strings[PUGL_CLASS_NAME]) != 0;
+++}
+++
++ double
++ puglGetScaleFactor(const PuglView* const view)
++ {
++@@ -1005,28 +1016,14 @@ puglSetWindowSize(PuglView* const view, const unsigned width, const unsigned hei
 +   return PUGL_SUCCESS;
 + }
 + 
@@ -681,7 +696,8 @@ index 0000000..f5ef616
 + {
 +-  PuglTimer*     const timer = (PuglTimer*)arg;
 +-  PuglInternals* const impl  = timer->view->impl;
-+-
+++  const PuglTimer* const timer = (const PuglTimer*)arg;
++ 
 +-  // only handle active timers
 +-  for (uint32_t i=0; i<impl->numTimers; ++i)
 +-  {
@@ -693,8 +709,7 @@ index 0000000..f5ef616
 +-      return EM_TRUE;
 +-    }
 +-  }
-++  const PuglTimer* const timer = (const PuglTimer*)arg;
-+ 
++-
 +-  return EM_FALSE;
 +-
 +-  // unused
@@ -705,7 +720,7 @@ index 0000000..f5ef616
 + }
 + 
 + PuglStatus
-+@@ -1034,36 +1023,37 @@ puglStartTimer(PuglView* const view, const uintptr_t id, const double timeout)
++@@ -1034,36 +1031,37 @@ puglStartTimer(PuglView* const view, const uintptr_t id, const double timeout)
 + {
 +   printf("DONE: %s %d\n", __func__, __LINE__);
 +   PuglInternals* const impl = view->impl;
