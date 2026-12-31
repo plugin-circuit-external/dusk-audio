@@ -9,9 +9,9 @@
 
 namespace dusk_wclap
 {
-/** Dear ImGui takes one step of a click or key per frame, and loses a drag whose movement and release come in the same one. Where drawing is
-    slow, a few quick drags would arrive late, even after a state was loaded, or not at all. So the editor goes through all of them, one
-    after the other, before it draws once. */
+/** Dear ImGui takes one step of a click or key per frame, and a drag whose movement and release come within one frame does nothing. With a
+    very quick drag or slow drawing that was lost, or came late, even after a state was loaded. So the editor goes through all waiting
+    events, one after the other, before it draws once. */
 template <typename Display>
 void handleEvents (Display&& display)
 {

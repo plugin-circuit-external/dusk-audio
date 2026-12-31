@@ -25,6 +25,10 @@ first font the original looks for.
 TapeMachine 2, Tape Echo 2 and Ring Out do the same with less code of their own: `daf/plugin.cmake` builds them, `daf/readings*.h` carry the
 meters and the presets.
 
+Dear ImGui sees the mouse once per frame: a drag whose movement and release come within one frame does nothing, and quick clicks wait for
+the next ones. The shorter the drag or the slower the drawing, the more often. `daf/DearImGui.cpp` lets the editor go through all waiting
+events, one after the other, before it draws.
+
 Ring Out's editor asks a whole engine for its notches, its state and the spectrum. The page has such an engine that never plays, and
 `ring-out/frames.h` copies those members into it. The engine declares a friend for its tests, whose name is used for that. Edits go back as
 the plugin's own state `edit`, as in the original.
