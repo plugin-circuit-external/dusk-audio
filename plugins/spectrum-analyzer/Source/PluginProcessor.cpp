@@ -1,5 +1,7 @@
 #include "PluginProcessor.h"
-#include "PluginEditor.h"
+#if ! DUSK_HEADLESS
+ #include "PluginEditor.h"
+#endif
 
 //==============================================================================
 SpectrumAnalyzerProcessor::SpectrumAnalyzerProcessor()
@@ -290,7 +292,11 @@ void SpectrumAnalyzerProcessor::setStateInformation(const void* data, int sizeIn
 //==============================================================================
 juce::AudioProcessorEditor* SpectrumAnalyzerProcessor::createEditor()
 {
+   #if DUSK_HEADLESS
+    return nullptr;
+   #else
     return new SpectrumAnalyzerEditor(*this);
+   #endif
 }
 
 //==============================================================================

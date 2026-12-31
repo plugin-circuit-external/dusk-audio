@@ -3,9 +3,9 @@ set(SHARED "${PLUGINS}/shared-daf")
 set(CIRCUIT_FORGE_DPF "${CMAKE_CURRENT_LIST_DIR}/../../external/DAF")
 read_version(VERSION "${SOURCE}/CMakeLists.txt" "project\\(FourKEQ2DAF VERSION ([0-9.]+)\\)")
 string(REPLACE "." ";" parts "${VERSION}")
-list(GET parts 0 major)
-list(GET parts 1 minor)
-list(GET parts 2 patch)
+list(GET parts 0 VERSION_MAJOR)
+list(GET parts 1 VERSION_MINOR)
+list(GET parts 2 VERSION_PATCH)
 
 include("${CMAKE_CURRENT_LIST_DIR}/../daf/circuit-forge-daf.cmake")
 
@@ -23,7 +23,7 @@ target_sources(plugin PRIVATE "${SHARED}/dsp/FourKEQDSP.cpp") # the editor draws
 target_include_directories(plugin PRIVATE "${SHARED}" "${SHARED}/dsp" "${SHARED}/ui"
     "${CIRCUIT_FORGE_DPF}/widgets/imgui" "${CIRCUIT_FORGE_DPF}/widgets/dusk")
 target_compile_definitions(plugin PRIVATE WCLAP_DPF_ACCESS=1
-    FOURKEQ2_VERSION_MAJOR=${major} FOURKEQ2_VERSION_MINOR=${minor} FOURKEQ2_VERSION_PATCH=${patch})
+    FOURKEQ2_VERSION_MAJOR=${VERSION_MAJOR} FOURKEQ2_VERSION_MINOR=${VERSION_MINOR} FOURKEQ2_VERSION_PATCH=${VERSION_PATCH})
 
 if(EMSCRIPTEN)
     circuit_forge_dpf_editor(plugin BUNDLE "${BUNDLE}" INFO "${SOURCE}")
