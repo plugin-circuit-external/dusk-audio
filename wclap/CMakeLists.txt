@@ -38,4 +38,16 @@ function(read_version out file pattern)
     set(${out} "${CMAKE_MATCH_1}" PARENT_SCOPE)
 endfunction()
 
+# Defines the target plugin, and PAGE (JUCE) or INFO (DAF: the folder of DafPluginInfo.h)
 include("${HERE}/plugin.cmake")
+
+# The kit's build script looks for these calls in this file
+if(EMSCRIPTEN AND INFO)
+    circuit_forge_dpf_editor(plugin BUNDLE "${BUNDLE}" INFO "${INFO}")
+elseif(EMSCRIPTEN)
+    circuit_forge_editor(plugin BUNDLE "${BUNDLE}" PAGE "${PAGE}")
+elseif(INFO)
+    circuit_forge_dpf_module(plugin BUNDLE "${BUNDLE}" INFO "${INFO}")
+else()
+    circuit_forge_module(plugin BUNDLE "${BUNDLE}")
+endif()

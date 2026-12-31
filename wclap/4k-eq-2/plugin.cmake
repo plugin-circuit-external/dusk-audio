@@ -24,9 +24,4 @@ target_include_directories(plugin PRIVATE "${SHARED}" "${SHARED}/dsp" "${SHARED}
     "${CIRCUIT_FORGE_DPF}/widgets/imgui" "${CIRCUIT_FORGE_DPF}/widgets/dusk")
 target_compile_definitions(plugin PRIVATE WCLAP_DPF_ACCESS=1
     FOURKEQ2_VERSION_MAJOR=${VERSION_MAJOR} FOURKEQ2_VERSION_MINOR=${VERSION_MINOR} FOURKEQ2_VERSION_PATCH=${VERSION_PATCH})
-
-if(EMSCRIPTEN)
-    circuit_forge_dpf_editor(plugin BUNDLE "${BUNDLE}" INFO "${SOURCE}")
-else()
-    circuit_forge_dpf_module(plugin BUNDLE "${BUNDLE}" INFO "${SOURCE}")
-endif()
+set(INFO "${SOURCE}")

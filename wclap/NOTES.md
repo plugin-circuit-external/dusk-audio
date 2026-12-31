@@ -1,0 +1,39 @@
+# The Dusk Audio plugins
+
+WCLAP ports of plugins in [dusk-audio-plugins](https://github.com/dusk-audio/dusk-audio-plugins) (GPL-3.0-or-later). They are not
+official builds. The base is the tag `multi-q-v0.10.11`.
+
+Build: `scripts/build-port.sh ../dusk-audio 4k-eq-2` in `circuit-forge`, or `spectrum-analyzer`. Each plugin is a bundle of its own with a
+folder here. Submodule: `external/DAF`. The two others, for DuskAmp and the original's CLAPs, aren't needed.
+
+## DAF
+
+The newer plugins ("2") use DAF, Dusk Audio's fork of DPF with other names. `daf/circuit-forge.patch` teaches `circuit-forge` these names;
+`daf/circuit-forge-daf.cmake` applies it to a copy in the build folder, or takes the kit as it is once it has them. The original builds
+against the newest DAF, here it is pinned.
+
+4K EQ 2's editor reads meters and spectrum straight from the engine. It is unchanged: `4k-eq-2/editor.cpp` has the functions it calls,
+with what `4k-eq-2/module.cpp` sends. The user's presets go the same way (`daf/user_files.h`): the module keeps them in the folder the
+host gives it, or in memory as long as the plugin is loaded. Liberation Sans Bold is the first font the original looks for.
+
+## Spectrum Analyzer
+
+The editor has a processor of its own that gets no audio. The module sends it the samples, already as mono, and the meters' readings;
+the original's code does the rest. The size of the window is kept by the module in the original's settings file. The original has no CLAP
+version, the id follows the pattern of its other JUCE plugins. Liberation Sans replaces the system's font.
+
+## What was changed
+
+- No crash log and no link to its folder: there are no signals to catch here.
+- 4K EQ 2: samples that aren't finite numbers become 0 before the engine and after it, the others stay below 100 (+40 dBFS). Such a sample
+  silenced the plugin until it was reset. The same guard is in Spectrum Analyzer's `module.cpp`, where the RMS and loudness never recovered.
+- Spectrum Analyzer: for every block the loudness meter added up 3.4 seconds of audio and went through up to 6000 blocks several times, and
+  it allocated memory on the audio thread. The sums follow the samples now. The readings differ by less than 0.005 LU, from rounding.
+- Spectrum Analyzer: automating the FFT resolution allocated memory on the audio thread. The change waits for the editor now.
+- `createEditor()` returns nothing in Spectrum Analyzer's module (`DUSK_HEADLESS`), and its editor's processor has its readings from
+  outside (`DUSK_READINGS_FROM_OUTSIDE`).
+
+## As in the original
+
+- Spectrum Analyzer's true peak and clip light stay until the plugin is started again: nothing in the editor resets them.
+- A user preset saved under a name that exists replaces it.
