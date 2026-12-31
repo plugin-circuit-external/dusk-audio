@@ -5,6 +5,7 @@
 // FourKEQPlugin.cpp — DAF shell around the framework-free FourKEQDSP core.
 
 #include "DafPlugin.hpp"
+#include "DuskBlockGuard.hpp"
 #include "FourKEQAccess.hpp"
 #include "FourKEQDSP.hpp"
 #include "FourKEQParams.hpp"
@@ -203,6 +204,7 @@ protected:
     void activate() override
     {
         dsp.prepare(getSampleRate(), (int)getBufferSize());
+        guard.prepare((int)getBufferSize());
         pushAllParams();
         updateLatency();
     }
@@ -220,6 +222,7 @@ protected:
     void bufferSizeChanged(uint32_t newBufferSize) override
     {
         dsp.prepare(getSampleRate(), (int)newBufferSize);
+        guard.prepare((int)newBufferSize);
         pushAllParams();
         // (latency refreshed by activate()/run(), never here — see sampleRateChanged)
     }
@@ -234,7 +237,9 @@ protected:
     //--- audio ----------------------------------------------------------------
     void run(const float** inputs, float** outputs, uint32_t frames) override
     {
-        dsp.processBlock(inputs, outputs, activeChannels, (int)frames);
+        dsp.processBlock(guard.input(inputs, activeChannels, (int)frames), outputs, activeChannels, (int)frames);
+        if (!guard.output(outputs, activeChannels, (int)frames))
+            dsp.reset();
         updateLatency();
     }
 
@@ -251,6 +256,7 @@ private:
     }
 
     duskaudio::FourKEQDSP dsp;
+    duskaudio::BlockGuard<DAF_PLUGIN_NUM_INPUTS> guard;
     // Written by setParameterValue() on whichever thread the host writes from
     // (the main thread for a state or program, the audio thread for
     // automation) and read by getParameterValue(), which the host may call
