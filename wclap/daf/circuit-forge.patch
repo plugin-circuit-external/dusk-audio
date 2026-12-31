@@ -350,10 +350,10 @@ index f6085cb..995f3fe 100644
  
 diff --git a/patches/daf-ed518bb-gles.patch b/patches/daf-ed518bb-gles.patch
 new file mode 100644
-index 0000000..104e900
+index 0000000..f5ef616
 --- /dev/null
 +++ b/patches/daf-ed518bb-gles.patch
-@@ -0,0 +1,407 @@
+@@ -0,0 +1,424 @@
 +diff --git a/dgl/TopLevelWidget.hpp b/dgl/TopLevelWidget.hpp
 +index 104ee21..c6532f1 100644
 +--- a/dgl/TopLevelWidget.hpp
@@ -537,7 +537,7 @@ index 0000000..104e900
 + {
 +     return pData->window.getScaleFactor();
 +diff --git a/dgl/src/pugl-extra/wasm.c b/dgl/src/pugl-extra/wasm.c
-+index 2fad981..ebbb91f 100644
++index 2fad981..9b89c90 100644
 +--- a/dgl/src/pugl-extra/wasm.c
 ++++ b/dgl/src/pugl-extra/wasm.c
 +@@ -7,8 +7,10 @@
@@ -551,7 +551,24 @@ index 0000000..104e900
 + #include <emscripten/html5.h>
 + 
 + #ifdef __cplusplus
-+@@ -96,19 +98,7 @@ puglUpdateSizeHints(PuglView* const view)
++@@ -83,6 +85,9 @@ puglInitViewInternals(PuglWorld* const world)
++   return impl;
++ }
++ 
+++static PuglStatus
+++puglUpdateSizeHints(PuglView* view);
+++
++ PuglStatus
++ puglApplySizeHint(PuglView* const view, const PuglSizeHint PUGL_UNUSED(hint))
++ {
++@@ -90,25 +95,13 @@ puglApplySizeHint(PuglView* const view, const PuglSizeHint PUGL_UNUSED(hint))
++   return puglUpdateSizeHints(view);
++ }
++ 
++-PuglStatus
+++static PuglStatus
++ puglUpdateSizeHints(PuglView* const view)
++ {
 +   const char* const className = view->world->strings[PUGL_CLASS_NAME];
 + 
 +   if (!view->hints[PUGL_RESIZABLE]) {
@@ -572,7 +589,7 @@ index 0000000..104e900
 +   } else {
 +     const PuglArea minSize = view->sizeHints[PUGL_MIN_SIZE];
 +     if (puglIsValidArea(minSize)) {
-+@@ -626,16 +616,19 @@ puglWheelCallback(const int eventType, const EmscriptenWheelEvent* const wheelEv
++@@ -626,16 +619,19 @@ puglWheelCallback(const int eventType, const EmscriptenWheelEvent* const wheelEv
 +     return EM_FALSE;
 +   }
 + 
@@ -594,7 +611,7 @@ index 0000000..104e900
 +     var canvasWrapper = document.getElementById(UTF8ToString($0)).parentElement;
 +     return canvasWrapper.getBoundingClientRect().y;
 +   }, className);
-+@@ -643,19 +636,21 @@ puglWheelCallback(const int eventType, const EmscriptenWheelEvent* const wheelEv
++@@ -643,19 +639,21 @@ puglWheelCallback(const int eventType, const EmscriptenWheelEvent* const wheelEv
 + 
 +   PuglEvent event = {{PUGL_SCROLL, 0}};
 +   event.scroll.time  = wheelEvent->mouse.timestamp / 1e3;
@@ -623,7 +640,7 @@ index 0000000..104e900
 +   // The initializer of a union only has to clear its first member.
 +   event.scroll.precise = false;
 +   event.scroll.pixelX = 0.0;
-+@@ -704,13 +699,16 @@ puglUiCallback(const int eventType, const EmscriptenUiEvent* const uiEvent, void
++@@ -704,13 +702,16 @@ puglUiCallback(const int eventType, const EmscriptenUiEvent* const uiEvent, void
 +   PuglEvent event        = {{PUGL_CONFIGURE, 0}};
 +   event.configure.x      = view->lastConfigure.x;
 +   event.configure.y      = view->lastConfigure.y;
@@ -644,7 +661,7 @@ index 0000000..104e900
 + 
 + #ifdef __MOD_DEVICES__
 +   if (isFullscreen) {
-+@@ -892,6 +890,8 @@ puglFreeViewInternals(PuglView* const view)
++@@ -892,6 +893,8 @@ puglFreeViewInternals(PuglView* const view)
 +       view->backend->destroy(view);
 +     }
 +     free(view->impl->clipboardData);
@@ -653,7 +670,7 @@ index 0000000..104e900
 +     free(view->impl->timers);
 +     free(view->impl);
 +   }
-+@@ -1005,28 +1005,14 @@ puglSetWindowSize(PuglView* const view, const unsigned width, const unsigned hei
++@@ -1005,28 +1008,14 @@ puglSetWindowSize(PuglView* const view, const unsigned width, const unsigned hei
 +   return PUGL_SUCCESS;
 + }
 + 
@@ -676,10 +693,10 @@ index 0000000..104e900
 +-      return EM_TRUE;
 +-    }
 +-  }
-+-
-+-  return EM_FALSE;
 ++  const PuglTimer* const timer = (const PuglTimer*)arg;
 + 
++-  return EM_FALSE;
++-
 +-  // unused
 +-  (void)timeout;
 ++  PuglEvent event = {{PUGL_TIMER, 0}};
@@ -688,7 +705,7 @@ index 0000000..104e900
 + }
 + 
 + PuglStatus
-+@@ -1034,36 +1020,37 @@ puglStartTimer(PuglView* const view, const uintptr_t id, const double timeout)
++@@ -1034,36 +1023,37 @@ puglStartTimer(PuglView* const view, const uintptr_t id, const double timeout)
 + {
 +   printf("DONE: %s %d\n", __func__, __LINE__);
 +   PuglInternals* const impl = view->impl;
@@ -699,13 +716,13 @@ index 0000000..104e900
 +-  else
 +-    impl->timers = (PuglTimer*)realloc(impl->timers, sizeof(PuglTimer) * timerIndex);
 ++  puglStopTimer(view, id);
-+ 
-+-  PuglTimer* const timer = &impl->timers[timerIndex];
+++
 ++  PuglTimer** const timers = (PuglTimer**)realloc(impl->timers, sizeof(PuglTimer*) * (impl->numTimers + 1));
 ++  if (timers == NULL)
 ++    return PUGL_NO_MEMORY;
 ++  impl->timers = timers;
-++
++ 
++-  PuglTimer* const timer = &impl->timers[timerIndex];
 ++  PuglTimer* const timer = (PuglTimer*)malloc(sizeof(PuglTimer));
 ++  if (timer == NULL)
 ++    return PUGL_NO_MEMORY;
