@@ -28,7 +28,7 @@ void FFTProcessor::prepare(double sr, int /*maxBlockSize*/)
 
     // Initialize FFT with current resolution
     fftPrepared = false;           // force a rebuild even at the same size
-    updateFFTSize(currentResolution);
+    updateFFTSize(wantedResolution.load());
 
     // Update peak hold samples based on refresh rate (30 Hz assumed)
     peakHoldSamples = static_cast<int>(peakHoldTime * 30.0f);
@@ -61,6 +61,8 @@ void FFTProcessor::pushSamples(const float* left, const float* right, int numSam
 //==============================================================================
 void FFTProcessor::processFFT()
 {
+    updateFFTSize(wantedResolution.load());
+
     // Check if we have enough samples
     if (fifoL.numReady() < currentFFTSize || fifoR.numReady() < currentFFTSize)
         return;
@@ -210,7 +212,7 @@ void FFTProcessor::updateFFTSize(Resolution resolution)
 
 void FFTProcessor::setResolution(Resolution res)
 {
-    updateFFTSize(res);
+    wantedResolution.store(res); // processFFT() follows: the buffers are its own, and the audio thread must not allocate
 }
 
 void FFTProcessor::setSmoothing(float smoothing)

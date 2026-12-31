@@ -10,14 +10,13 @@ void LUFSMeter::prepare(double sr, int numChannels)
     initKWeighting(sampleRate);
 
     // Calculate buffer sizes
-    momentarySamples = static_cast<int>(sampleRate * 0.4);    // 400ms
-    shortTermSamples = static_cast<int>(sampleRate * 3.0);    // 3s
+    momentary.prepare(static_cast<int>(sampleRate * 0.4));    // 400ms
+    shortTerm.prepare(static_cast<int>(sampleRate * 3.0));    // 3s
     blockSamples = static_cast<int>(sampleRate * 0.1);        // 100ms blocks
 
-    // Resize buffers
-    momentaryBuffer.resize(momentarySamples, 0.0f);
-    shortTermBuffer.resize(shortTermSamples, 0.0f);
-    blockBuffer.resize(blockSamples, 0.0f);
+    gatedBlocks.reserve(kMaxGatedBlocks);
+    gatedMeanSquares.reserve(kMaxGatedBlocks);
+    lraBlocks.reserve(kMaxGatedBlocks);
 
     reset();
 }
@@ -31,15 +30,14 @@ void LUFSMeter::reset()
         s = BiquadState{};
 
     // Reset buffers
-    std::fill(momentaryBuffer.begin(), momentaryBuffer.end(), 0.0f);
-    std::fill(shortTermBuffer.begin(), shortTermBuffer.end(), 0.0f);
-    std::fill(blockBuffer.begin(), blockBuffer.end(), 0.0f);
-
-    momentaryWritePos = 0;
-    shortTermWritePos = 0;
+    momentary.reset();
+    shortTerm.reset();
+    blockSum = 0.0;
     blockWritePos = 0;
 
     gatedBlocks.clear();
+    gatedMeanSquares.clear();
+    nextGatedBlock = 0;
 
     momentaryLUFS = -100.0f;
     shortTermLUFS = -100.0f;
@@ -52,6 +50,8 @@ void LUFSMeter::reset()
 void LUFSMeter::resetIntegrated()
 {
     gatedBlocks.clear();
+    gatedMeanSquares.clear();
+    nextGatedBlock = 0;
     integratedLUFS = -100.0f;
     loudnessRange = 0.0f;
 }
@@ -137,63 +137,87 @@ void LUFSMeter::process(const float* left, const float* right, int numSamples)
         // Mean square of stereo signal
         float meanSquare = (kL * kL + kR * kR) * 0.5f;
 
-        // Store in momentary buffer (circular)
-        momentaryBuffer[momentaryWritePos] = meanSquare;
-        momentaryWritePos = (momentaryWritePos + 1) % momentarySamples;
+        momentary.push(meanSquare);
+        shortTerm.push(meanSquare);
 
-        // Store in short-term buffer (circular)
-        shortTermBuffer[shortTermWritePos] = meanSquare;
-        shortTermWritePos = (shortTermWritePos + 1) % shortTermSamples;
-
-        // Store in block buffer for integrated measurement
-        blockBuffer[blockWritePos] = meanSquare;
+        // Add to the block for integrated measurement
+        blockSum += meanSquare;
         blockWritePos++;
 
         // When a 100ms block is complete, calculate and store its loudness
         if (blockWritePos >= blockSamples)
         {
-            float blockMeanSquare = calculateMeanSquare(blockBuffer);
+            float blockMeanSquare = static_cast<float>(blockSum / blockSamples);
             float blockLUFS = meanSquareToLUFS(blockMeanSquare);
 
             // Only store blocks above absolute gate for integrated loudness
             if (blockLUFS > ABSOLUTE_GATE)
             {
-                gatedBlocks.push_back(blockLUFS);
-
                 // Limit stored blocks (keep ~10 minutes of data)
-                while (gatedBlocks.size() > 6000)
-                    gatedBlocks.pop_front();
+                if (gatedBlocks.size() < kMaxGatedBlocks)
+                {
+                    gatedBlocks.push_back(blockLUFS);
+                    gatedMeanSquares.push_back(blockMeanSquare);
+                }
+                else
+                {
+                    gatedBlocks[nextGatedBlock] = blockLUFS;
+                    gatedMeanSquares[nextGatedBlock] = blockMeanSquare;
+                    nextGatedBlock = (nextGatedBlock + 1) % kMaxGatedBlocks;
+                }
+
+                // Update integrated loudness and LRA: only a new block changes them
+                updateIntegratedLoudness();
+                updateLoudnessRange();
             }
 
+            blockSum = 0.0;
             blockWritePos = 0;
         }
     }
 
     // Calculate momentary loudness (400ms)
-    float momentaryMS = calculateMeanSquare(momentaryBuffer);
+    float momentaryMS = momentary.getMean();
     momentaryLUFS = meanSquareToLUFS(momentaryMS);
     maxMomentary = std::max(maxMomentary, momentaryLUFS);
 
     // Calculate short-term loudness (3s)
-    float shortTermMS = calculateMeanSquare(shortTermBuffer);
+    float shortTermMS = shortTerm.getMean();
     shortTermLUFS = meanSquareToLUFS(shortTermMS);
     maxShortTerm = std::max(maxShortTerm, shortTermLUFS);
-
-    // Update integrated loudness and LRA
-    updateIntegratedLoudness();
-    updateLoudnessRange();
 }
 
 //==============================================================================
-float LUFSMeter::calculateMeanSquare(const std::vector<float>& buffer) const
+void LUFSMeter::Window::prepare(int numSamples)
 {
-    if (buffer.empty()) return 0.0f;
+    buffer.assign(static_cast<size_t>(std::max(1, numSamples)), 0.0f);
+    reset();
+}
 
-    float sum = 0.0f;
-    for (float v : buffer)
-        sum += v;
+void LUFSMeter::Window::reset()
+{
+    std::fill(buffer.begin(), buffer.end(), 0.0f);
+    sum = nextSum = 0.0;
+    writePos = 0;
+}
 
-    return sum / static_cast<float>(buffer.size());
+void LUFSMeter::Window::push(float meanSquare)
+{
+    sum += static_cast<double>(meanSquare) - buffer[writePos];
+    nextSum += meanSquare;
+    buffer[writePos] = meanSquare;
+
+    if (++writePos == buffer.size())
+    {
+        writePos = 0;
+        sum = nextSum; // without what rounding has added up
+        nextSum = 0.0;
+    }
+}
+
+float LUFSMeter::Window::getMean() const
+{
+    return buffer.empty() ? 0.0f : static_cast<float>(std::max(0.0, sum) / static_cast<double>(buffer.size()));
 }
 
 float LUFSMeter::meanSquareToLUFS(float meanSquare)
@@ -222,13 +246,11 @@ void LUFSMeter::updateIntegratedLoudness()
 
     float gatedSum = 0.0f;
     int gatedCount = 0;
-    for (float block : gatedBlocks)
+    for (size_t i = 0; i < gatedBlocks.size(); ++i)
     {
-        if (block > relativeThreshold)
+        if (gatedBlocks[i] > relativeThreshold)
         {
-            // Convert back to linear for proper averaging
-            float linear = std::pow(10.0f, (block + 0.691f) / 10.0f);
-            gatedSum += linear;
+            gatedSum += gatedMeanSquares[i];
             gatedCount++;
         }
     }
@@ -262,7 +284,7 @@ void LUFSMeter::updateLoudnessRange()
     float mean = sum / static_cast<float>(gatedBlocks.size());
     float relativeThreshold = mean - 20.0f;  // LRA uses -20 LU gate
 
-    std::vector<float> lraBlocks;
+    lraBlocks.clear();
     for (float block : gatedBlocks)
     {
         if (block > relativeThreshold)
@@ -275,13 +297,18 @@ void LUFSMeter::updateLoudnessRange()
         return;
     }
 
-    // Sort and find 10th and 95th percentiles
-    std::sort(lraBlocks.begin(), lraBlocks.end());
-
+    // Find 10th and 95th percentiles
     size_t idx10 = static_cast<size_t>(lraBlocks.size() * 0.10);
     size_t idx95 = static_cast<size_t>(lraBlocks.size() * 0.95);
 
     idx95 = std::min(idx95, lraBlocks.size() - 1);
 
-    loudnessRange = lraBlocks[idx95] - lraBlocks[idx10];
+    const auto valueAt = [this](size_t index)
+    {
+        const auto position = lraBlocks.begin() + static_cast<std::ptrdiff_t>(index);
+        std::nth_element(lraBlocks.begin(), position, lraBlocks.end());
+        return *position;
+    };
+    const float low = valueAt(idx10);
+    loudnessRange = valueAt(idx95) - low;
 }

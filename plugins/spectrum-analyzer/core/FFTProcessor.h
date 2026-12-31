@@ -56,6 +56,24 @@ public:
     // Timer thread: process FFT and update magnitudes
     void processFFT();
 
+    // In place of processFFT(), for an editor in another process: moves up to
+    // maxSamples to mono, summed as processFFT() does. Returns how many.
+    int readMono(float* mono, int maxSamples)
+    {
+        std::array<float, 512> left, right;
+        int done = 0;
+        while (done < maxSamples)
+        {
+            const int n = std::min({ maxSamples - done, 512, fifoL.numReady(), fifoR.numReady() });
+            if (n <= 0 || !fifoL.read(left.data(), n) || !fifoR.read(right.data(), n))
+                break;
+            for (int i = 0; i < n; ++i)
+                mono[done + i] = (left[(size_t)i] + right[(size_t)i]) * 0.5f;
+            done += n;
+        }
+        return done;
+    }
+
     //==========================================================================
     // Settings
     void setResolution(Resolution res);
@@ -83,6 +101,7 @@ private:
     //==========================================================================
     double sampleRate = 44100.0;
     int currentFFTSize = 4096;
+    std::atomic<Resolution> wantedResolution{Resolution::Medium}; // may be set on the audio thread
     Resolution currentResolution = Resolution::Medium;
 
     // FFT + window (framework-free)

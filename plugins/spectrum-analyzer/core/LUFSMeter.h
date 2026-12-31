@@ -2,7 +2,6 @@
 
 #include <array>
 #include <vector>
-#include <deque>
 #include <cmath>
 #include <algorithm>
 
@@ -46,8 +45,19 @@ private:
     void initKWeighting(double sampleRate);
     float applyKWeighting(float sample, int channel);
 
-    // Mean square calculation
-    float calculateMeanSquare(const std::vector<float>& buffer) const;
+    // The mean squares of a sliding window. Its sum follows sample by sample, so a block costs
+    // the same however long the window is; it is summed anew each time the window has gone round.
+    struct Window
+    {
+        std::vector<float> buffer;
+        double sum = 0.0, nextSum = 0.0;
+        size_t writePos = 0;
+
+        void prepare(int numSamples);
+        void reset();
+        void push(float meanSquare);
+        float getMean() const;
+    };
 
     // Convert mean square to LUFS
     static float meanSquareToLUFS(float meanSquare);
@@ -83,18 +93,19 @@ private:
 
     //==========================================================================
     // Momentary loudness (400ms window)
-    std::vector<float> momentaryBuffer;
-    int momentaryWritePos = 0;
-    int momentarySamples = 0;  // Samples for 400ms
+    Window momentary;
 
     // Short-term loudness (3s window)
-    std::vector<float> shortTermBuffer;
-    int shortTermWritePos = 0;
-    int shortTermSamples = 0;  // Samples for 3s
+    Window shortTerm;
 
-    // Gated blocks for integrated loudness (100ms blocks)
-    std::deque<float> gatedBlocks;
-    std::vector<float> blockBuffer;
+    // Gated blocks for integrated loudness (100ms blocks): the latest 6000, in no order.
+    // No memory is allocated after prepare().
+    static constexpr size_t kMaxGatedBlocks = 6000;
+    std::vector<float> gatedBlocks;        // in LUFS
+    std::vector<float> gatedMeanSquares;   // of the same blocks
+    std::vector<float> lraBlocks;
+    size_t nextGatedBlock = 0;             // the oldest one, once there are 6000
+    double blockSum = 0.0;
     int blockWritePos = 0;
     int blockSamples = 0;  // Samples for 100ms
 
