@@ -17,6 +17,6 @@ jobs:
   wclap:
     uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
     with:
-      name: 4k-eq-2 spectrum-analyzer
+      name: 4k-eq-2 spectrum-analyzer tapemachine-2 tape-echo-2 ring-out
       submodules: external/DAF
       release: ${{ inputs.release == true }}

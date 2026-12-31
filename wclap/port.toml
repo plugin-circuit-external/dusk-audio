@@ -15,6 +15,21 @@ title = "Spectrum Analyzer"
 description = "FFT spectrum analyzer with loudness, true peak and correlation meters"
 homepage = "https://dusk-audio.github.io/plugins/spectrum-analyzer"
 
+[bundle.tapemachine-2]
+title = "TapeMachine 2"
+description = "Two tape machines with four speeds, four tapes and head equalizers"
+homepage = "https://dusk-audio.github.io/plugins/tapemachine-2"
+
+[bundle.tape-echo-2]
+title = "Tape Echo 2"
+description = "Tape echo with three heads, spring reverb and wow and flutter"
+homepage = "https://dusk-audio.github.io/plugins/tape-echo-2"
+
+[bundle.ring-out]
+title = "Ring Out"
+description = "Finds feedback in monitors and PA and removes it with up to 20 notches"
+homepage = "https://dusk-audio.github.io/plugins/ring-out"
+
 [upstream]
 repository = "https://github.com/dusk-audio/dusk-audio-plugins"
 commit = "a5c95a56a30cc3af6a61568bf571382362d9f71c"
@@ -64,3 +79,100 @@ url = "https://dejavu-fonts.github.io"
 note = "in place of the system's font"
 paths = ["external/DAF/dgl/src/resources/DejaVuSans.ttf", "external/DAF/dgl/src/resources/DejaVuSans-Bold.ttf"]
 notice = ["external/DAF/dgl/src/resources/LICENSE-DejaVuSans.ttf.txt"]
+
+# As 4K EQ 2
+[[bundle.tapemachine-2.component]]
+name = "Liberation Sans"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/liberationfonts/liberation-fonts"
+note = "version 2.1.5, in place of the system's font"
+paths = ["wclap/fonts/LiberationSans-Bold.ttf"]
+notice = ["wclap/fonts/OFL-Liberation.txt"]
+
+[[bundle.tapemachine-2.component]]
+name = "DAF widgets"
+license = "ISC"
+url = "https://github.com/dusk-audio/DAF"
+copyright = ["Copyright (C) 2021 Jean Pierre Cimalando", "Copyright (C) 2021-2025 Filipe Coelho", "Copyright (C) 2026 Dusk Audio"]
+paths = ["external/DAF/widgets/imgui/DearImGui.cpp", "external/DAF/widgets/imgui/DearImGui.hpp", "external/DAF/widgets/imgui/ImGuiNativeCursor.hpp"]
+notice = ["external/DAF/widgets/imgui/DearImGui.cpp"]
+
+[[bundle.tapemachine-2.component]]
+name = "DejaVu Sans"
+kind = "font"
+license = "Bitstream-Vera AND LicenseRef-Public-Domain"
+url = "https://dejavu-fonts.github.io"
+notice = ["external/DAF/dgl/src/resources/LICENSE-DejaVuSans.ttf.txt"]
+
+[[bundle.tapemachine-2.component]]
+name = "ProggyClean"
+kind = "font"
+license = "MIT"
+url = "https://github.com/bluescan/proggyfonts"
+copyright = ["Copyright (c) 2004, 2005 Tristan Grimmer"]
+notice = ["external/DAF/widgets/imgui/DearImGui/imgui_draw.cpp:4640-4646"]
+
+[[bundle.tape-echo-2.component]]
+name = "Barlow Condensed"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/jpt/barlow"
+copyright = ["Copyright 2017 The Barlow Project Authors"]
+paths = ["plugins/tape-echo/daf-plugin/TapeEchoFontRegular.inc", "plugins/tape-echo/daf-plugin/TapeEchoFontSemiBold.inc"]
+notice = ["plugins/shared-daf/fonts/BarlowCondensed/OFL.txt"]
+
+[[bundle.tape-echo-2.component]]
+name = "DAF widgets"
+license = "ISC"
+url = "https://github.com/dusk-audio/DAF"
+copyright = ["Copyright (C) 2021 Jean Pierre Cimalando", "Copyright (C) 2021-2025 Filipe Coelho", "Copyright (C) 2026 Dusk Audio"]
+paths = ["external/DAF/widgets/imgui/DearImGui.cpp", "external/DAF/widgets/imgui/DearImGui.hpp", "external/DAF/widgets/imgui/ImGuiNativeCursor.hpp"]
+notice = ["external/DAF/widgets/imgui/DearImGui.cpp"]
+
+[[bundle.tape-echo-2.component]]
+name = "DejaVu Sans"
+kind = "font"
+license = "Bitstream-Vera AND LicenseRef-Public-Domain"
+url = "https://dejavu-fonts.github.io"
+notice = ["external/DAF/dgl/src/resources/LICENSE-DejaVuSans.ttf.txt"]
+
+[[bundle.tape-echo-2.component]]
+name = "ProggyClean"
+kind = "font"
+license = "MIT"
+url = "https://github.com/bluescan/proggyfonts"
+copyright = ["Copyright (c) 2004, 2005 Tristan Grimmer"]
+notice = ["external/DAF/widgets/imgui/DearImGui/imgui_draw.cpp:4640-4646"]
+
+[[bundle.ring-out.component]]
+name = "Barlow Condensed"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/jpt/barlow"
+copyright = ["Copyright 2017 The Barlow Project Authors"]
+paths = ["plugins/shared-daf/fonts/BarlowCondensed/BarlowCondensed-Regular.ttf", "plugins/shared-daf/fonts/BarlowCondensed/BarlowCondensed-SemiBold.ttf"]
+notice = ["plugins/shared-daf/fonts/BarlowCondensed/OFL.txt"]
+
+[[bundle.ring-out.component]]
+name = "DAF widgets"
+license = "ISC"
+url = "https://github.com/dusk-audio/DAF"
+copyright = ["Copyright (C) 2021 Jean Pierre Cimalando", "Copyright (C) 2021-2025 Filipe Coelho", "Copyright (C) 2026 Dusk Audio"]
+paths = ["external/DAF/widgets/imgui/DearImGui.cpp", "external/DAF/widgets/imgui/DearImGui.hpp", "external/DAF/widgets/imgui/ImGuiNativeCursor.hpp"]
+notice = ["external/DAF/widgets/imgui/DearImGui.cpp"]
+
+[[bundle.ring-out.component]]
+name = "DejaVu Sans"
+kind = "font"
+license = "Bitstream-Vera AND LicenseRef-Public-Domain"
+url = "https://dejavu-fonts.github.io"
+notice = ["external/DAF/dgl/src/resources/LICENSE-DejaVuSans.ttf.txt"]
+
+[[bundle.ring-out.component]]
+name = "ProggyClean"
+kind = "font"
+license = "MIT"
+url = "https://github.com/bluescan/proggyfonts"
+copyright = ["Copyright (c) 2004, 2005 Tristan Grimmer"]
+notice = ["external/DAF/widgets/imgui/DearImGui/imgui_draw.cpp:4640-4646"]
