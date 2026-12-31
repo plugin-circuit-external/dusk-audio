@@ -20,7 +20,8 @@ host gives it, or in memory as long as the plugin is loaded. Liberation Sans Bol
 
 The editor has a processor of its own that gets no audio. The module sends it the samples, already as mono, and the meters' readings;
 the original's code does the rest. The size of the window is kept by the module in the original's settings file. The original has no CLAP
-version, the id follows the pattern of its other JUCE plugins. Liberation Sans replaces the system's font.
+version, the id follows the pattern of its other JUCE plugins. DejaVu Sans, the font of the manual's pictures,
+replaces the system's font: the gear button needs a character that few fonts have.
 
 ## What was changed
 

@@ -17,7 +17,8 @@ if(CIRCUIT_FORGE_VARIANT STREQUAL "editor")
     target_sources(plugin_processor PRIVATE "${SOURCE}/Source/PluginEditor.cpp" "${SOURCE}/Source/UI/SpectrumDisplay.cpp"
         "${SOURCE}/Source/UI/MeterPanel.cpp" "${PLUGINS}/shared/LEDMeter.cpp")
     target_compile_definitions(plugin_processor PUBLIC DUSK_READINGS_FROM_OUTSIDE=1)
-    circuit_forge_binary_data(WEB_FONTS WebFonts "${FONTS}/LiberationSans-Regular.ttf" "${FONTS}/LiberationSans-Bold.ttf")
+    set(DEJAVU "${CMAKE_CURRENT_LIST_DIR}/../../external/DAF/dgl/src/resources") # the font of the manual's pictures, it has the gear
+    circuit_forge_binary_data(WEB_FONTS WebFonts "${DEJAVU}/DejaVuSans.ttf" "${DEJAVU}/DejaVuSans-Bold.ttf")
     add_executable(plugin "${HERE}/editor.cpp" ${WEB_FONTS})
     target_link_libraries(plugin PRIVATE plugin_processor)
     set(PAGE "${HERE}/index.html")

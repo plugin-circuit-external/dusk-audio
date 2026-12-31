@@ -109,8 +109,8 @@ EMSCRIPTEN_KEEPALIVE int wclap_ui_init (double pixelRatio)
 
     app = new App();
 
-    juce::webclap::registerFont (WebFonts::LiberationSansRegular_ttf, (size_t) WebFonts::LiberationSansRegular_ttfSize, true);
-    juce::webclap::registerFont (WebFonts::LiberationSansBold_ttf, (size_t) WebFonts::LiberationSansBold_ttfSize);
+    juce::webclap::registerFont (WebFonts::DejaVuSans_ttf, (size_t) WebFonts::DejaVuSans_ttfSize, true);
+    juce::webclap::registerFont (WebFonts::DejaVuSansBold_ttf, (size_t) WebFonts::DejaVuSansBold_ttfSize);
     juce::webclap::setDesktop (16, 16, pixelRatio);
 
     app->juce = std::make_unique<juce::ScopedJuceInitialiser_GUI>();
