@@ -1,0 +1,22 @@
+name: WebCLAP
+
+on:
+  push:
+    branches: [wclap]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release the bundles if they pass
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  wclap:
+    uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
+    with:
+      name: 4k-eq-2 spectrum-analyzer
+      submodules: external/DAF
+      release: ${{ inputs.release == true }}

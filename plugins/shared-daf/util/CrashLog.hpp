@@ -96,6 +96,20 @@
 
 #pragma once
 
+#if defined(__wasm__)
+// WebAssembly has no signals to catch, and no folder the user could look into.
+namespace DuskCrashLog
+{
+    struct ScopedRegistration
+    {
+        ScopedRegistration (const char* /*pluginName*/, const char* /*version*/) {}
+        ~ScopedRegistration() {}
+    };
+
+    inline void openLogFolder() {}
+}
+#else
+
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -1277,3 +1291,5 @@ namespace DuskCrashLog
 }
 
 #undef DUSK_CRASHLOG_WINDOWS
+
+#endif // __wasm__

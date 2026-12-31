@@ -1,0 +1,23 @@
+# circuit-forge for plugins built with DAF, Dusk Audio's fork of DPF. As long as the kit has no support for it, circuit-forge.patch
+# (the same change, as proposed there) is applied to a copy of the kit's files in the build folder. Everything it leaves alone is a link.
+
+file(READ "${CIRCUIT_FORGE}/cmake/circuit-forge-dpf.cmake" kit_dpf)
+if(NOT kit_dpf MATCHES "daf/DafPlugin\\.hpp")
+    set(kit "${CMAKE_BINARY_DIR}/_deps/circuit-forge")
+    set(patch "${CMAKE_CURRENT_LIST_DIR}/circuit-forge.patch")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${patch}")
+    file(REMOVE_RECURSE "${kit}")
+    file(MAKE_DIRECTORY "${kit}")
+    file(GLOB entries LIST_DIRECTORIES true "${CIRCUIT_FORGE}/*" "${CIRCUIT_FORGE}/.toolchains")
+    foreach(entry IN LISTS entries)
+        get_filename_component(name "${entry}" NAME)
+        if(name MATCHES "^(cmake|docs|modules|patches)$")
+            file(COPY "${entry}" DESTINATION "${kit}")
+        elseif(NOT name STREQUAL "build")
+            file(CREATE_LINK "${entry}" "${kit}/${name}" SYMBOLIC)
+        endif()
+    endforeach()
+    execute_process(COMMAND patch -p1 --forward --batch --input "${patch}" WORKING_DIRECTORY "${kit}" OUTPUT_QUIET COMMAND_ERROR_IS_FATAL ANY)
+    set(CIRCUIT_FORGE "${kit}")
+endif()
+include("${CIRCUIT_FORGE}/cmake/circuit-forge-dpf.cmake")

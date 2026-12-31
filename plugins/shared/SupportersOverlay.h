@@ -30,6 +30,9 @@ public:
     // "Open log folder" without each having its own About panel.
     void setActionLink(const juce::String& label, std::function<void()> onClick)
     {
+       #if defined(__wasm__)
+        return; // the only link there is opens a folder
+       #endif
         actionLabel = label;
         onActionClick = std::move(onClick);
         repaint();

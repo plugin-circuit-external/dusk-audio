@@ -76,6 +76,33 @@ public:
     FFTProcessor& getFFTProcessor() { return fftProcessor; }
     const FFTProcessor& getFFTProcessor() const { return fftProcessor; }
 
+    /** What the editor shows of the meters. */
+    struct Readings
+    {
+        float correlation = 0.0f, truePeakL = -100.0f, truePeakR = -100.0f;
+        float momentary = -100.0f, shortTerm = -100.0f, integrated = -100.0f, range = 0.0f;
+        float outputLevelL = -100.0f, outputLevelR = -100.0f, rms = -100.0f;
+        juce::uint32 clipped = 0;
+    };
+
+   #if DUSK_READINGS_FROM_OUTSIDE
+    // This processor belongs to an editor whose audio runs elsewhere (wclap/spectrum-analyzer), which sends these
+    Readings readings;
+
+    float getCorrelation() const { return readings.correlation; }
+    float getTruePeakL() const { return readings.truePeakL; }
+    float getTruePeakR() const { return readings.truePeakR; }
+    bool hasClipped() const { return readings.clipped != 0; }
+
+    float getMomentaryLUFS() const { return readings.momentary; }
+    float getShortTermLUFS() const { return readings.shortTerm; }
+    float getIntegratedLUFS() const { return readings.integrated; }
+    float getLoudnessRange() const { return readings.range; }
+
+    float getOutputLevelL() const { return readings.outputLevelL; }
+    float getOutputLevelR() const { return readings.outputLevelR; }
+    float getRmsLevel() const { return readings.rms; }
+   #else
     float getCorrelation() const { return correlationMeter.getSmoothedCorrelation(); }
     float getTruePeakL() const { return truePeakDetector.getTruePeakDB(0); }
     float getTruePeakR() const { return truePeakDetector.getTruePeakDB(1); }
@@ -89,6 +116,7 @@ public:
     float getOutputLevelL() const { return outputLevelL.load(); }
     float getOutputLevelR() const { return outputLevelR.load(); }
     float getRmsLevel() const { return rmsLevel.load(); }
+   #endif
 
     void resetIntegratedLoudness() { lufsMeter.resetIntegrated(); }
     void resetPeakHold() { truePeakDetector.resetPeakHold(); }

@@ -55,6 +55,9 @@ class SupportersOverlay
 public:
     void setActionLink(std::string label, std::function<void()> onClick)
     {
+       #if defined(__wasm__)
+        return; // the only link there is opens a folder
+       #endif
         actionLabel = std::move(label);
         onActionClick = std::move(onClick);
     }

@@ -1,0 +1,66 @@
+version = "1.0.0"
+title = "Dusk Audio plugins"
+description = "Effects by Dusk Audio"
+authors = ["Dusk Audio"]
+license = "GPL-3.0-or-later"
+homepage = "https://dusk-audio.github.io"
+
+[bundle.4k-eq-2]
+title = "4K EQ 2"
+description = "Four-band console equalizer with filters, two voicings and saturation"
+homepage = "https://dusk-audio.github.io/plugins/4k-eq-2"
+
+[bundle.spectrum-analyzer]
+title = "Spectrum Analyzer"
+description = "FFT spectrum analyzer with loudness, true peak and correlation meters"
+homepage = "https://dusk-audio.github.io/plugins/spectrum-analyzer"
+
+[upstream]
+repository = "https://github.com/dusk-audio/dusk-audio-plugins"
+commit = "a5c95a56a30cc3af6a61568bf571382362d9f71c"
+changes = "Built for WebAssembly, with the editor as a separate web module. Bad samples can't silence a plugin, the loudness meter needs far less processing and allocates no memory while playing, and the crash log and its link are left out."
+
+# In place of the bold font of the system that the original looks for
+[[bundle.4k-eq-2.component]]
+name = "Liberation Sans"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/liberationfonts/liberation-fonts"
+note = "version 2.1.5, in place of the system's font"
+paths = ["wclap/fonts/LiberationSans-Bold.ttf"]
+notice = ["wclap/fonts/OFL-Liberation.txt"]
+
+# Its Dear ImGui widget for DAF
+[[bundle.4k-eq-2.component]]
+name = "DAF widgets"
+license = "ISC"
+url = "https://github.com/dusk-audio/DAF"
+copyright = ["Copyright (C) 2021 Jean Pierre Cimalando", "Copyright (C) 2021-2025 Filipe Coelho", "Copyright (C) 2026 Dusk Audio"]
+paths = ["external/DAF/widgets/imgui/DearImGui.cpp", "external/DAF/widgets/imgui/DearImGui.hpp", "external/DAF/widgets/imgui/ImGuiNativeCursor.hpp"]
+notice = ["external/DAF/widgets/imgui/DearImGui.cpp"]
+
+# Compiled into DAF's Resources.cpp
+[[bundle.4k-eq-2.component]]
+name = "DejaVu Sans"
+kind = "font"
+license = "Bitstream-Vera AND LicenseRef-Public-Domain"
+url = "https://dejavu-fonts.github.io"
+notice = ["external/DAF/dgl/src/resources/LICENSE-DejaVuSans.ttf.txt"]
+
+# Dear ImGui's built-in font
+[[bundle.4k-eq-2.component]]
+name = "ProggyClean"
+kind = "font"
+license = "MIT"
+url = "https://github.com/bluescan/proggyfonts"
+copyright = ["Copyright (c) 2004, 2005 Tristan Grimmer"]
+notice = ["external/DAF/widgets/imgui/DearImGui/imgui_draw.cpp:4640-4646"]
+
+[[bundle.spectrum-analyzer.component]]
+name = "Liberation Sans"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/liberationfonts/liberation-fonts"
+note = "version 2.1.5, in place of the system's font"
+paths = ["wclap/fonts/LiberationSans-Regular.ttf", "wclap/fonts/LiberationSans-Bold.ttf"]
+notice = ["wclap/fonts/OFL-Liberation.txt"]
