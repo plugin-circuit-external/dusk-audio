@@ -3,6 +3,7 @@
 #include "DafPlugin.hpp"
 #include "TapeEchoAccess.hpp"
 #include "TapeEchoDSP.hpp"
+#include "DuskBlockGuard.hpp"
 #include "DuskDenormals.hpp"
 #include "TapeEchoParams.hpp"
 #include "TapeEchoVersion.hpp"
@@ -370,6 +371,7 @@ protected:
         if (values[kParamTempoSync].load(std::memory_order_relaxed) < 0.5f)
             dsp.setRepeatRate(values[kParamRepeatRate].load(std::memory_order_relaxed));
         dsp.prepare(getSampleRate(), (int)getBufferSize());
+        guard.prepare((int)getBufferSize());
         pushAllParams();
     }
 
@@ -465,7 +467,9 @@ protected:
         effectiveHead1DelayMs.store(effectiveMs, std::memory_order_relaxed);
         syncNoteOutOfRange.store(outOfRange, std::memory_order_relaxed);
 
-        dsp.processBlock(inputs, outputs, activeChannels, (int)frames);
+        dsp.processBlock(guard.input(inputs, activeChannels, (int)frames), outputs, activeChannels, (int)frames);
+        if (!guard.output(outputs, activeChannels, (int)frames))
+            dsp.reset();
     }
 
 private:
@@ -488,6 +492,8 @@ private:
     }
 
     duskaudio::TapeEchoDSP dsp;
+    // A sample that isn't a finite number would stay in the engine's memory.
+    duskaudio::BlockGuard<2> guard;
     // Host-negotiated channel count (AU mono instances); see ioChanged().
     int activeChannels = DAF_PLUGIN_NUM_INPUTS;
     double lastBpm = 120.0;

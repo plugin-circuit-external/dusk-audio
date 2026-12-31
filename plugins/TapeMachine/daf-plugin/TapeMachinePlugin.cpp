@@ -12,6 +12,7 @@
 #include "TapeMachinePresets.hpp"
 #include "TapeMachineVersion.hpp"
 #include "TapeMachineSwitcher.hpp"
+#include "DuskBlockGuard.hpp"
 #include "util/CrashLog.hpp"
 
 #include <atomic>
@@ -148,6 +149,7 @@ protected:
     void activate() override
     {
         dsp.prepare(getSampleRate(), (int)getBufferSize());
+        guard.prepare((int)getBufferSize());
         pushAllParams();
         updateLatency();
     }
@@ -168,6 +170,7 @@ protected:
     void bufferSizeChanged(uint32_t newBufferSize) override
     {
         dsp.prepare(getSampleRate(), (int)newBufferSize);
+        guard.prepare((int)newBufferSize);
         pushAllParams();
         updateLatency();
     }
@@ -183,7 +186,9 @@ protected:
     //--- audio -----------------------------------------------------------------
     void run(const float** inputs, float** outputs, uint32_t frames) override
     {
-        dsp.processBlock(inputs, outputs, activeChannels, (int)frames);
+        dsp.processBlock(guard.input(inputs, activeChannels, (int)frames), outputs, activeChannels, (int)frames);
+        if (!guard.output(outputs, activeChannels, (int)frames))
+            dsp.reset();
         // The latency is the same in every state: bypass and the Thru path are the input
         // delayed by it, as on the reference decks, and the oversampling factor is pinned at
         // 2x. It is still re-queried each block, so that a change would reach the host.
@@ -214,6 +219,8 @@ private:
     // Two paths and the morph between them when the deck is switched (TapeMachineSwitcher.hpp);
     // towards the shell it is one TapeMachineDSP.
     duskaudio::TapeMachineSwitcher dsp;
+    // A sample that isn't a finite number would stay in the engine's memory.
+    duskaudio::BlockGuard<2> guard;
     // Host-negotiated channel count (AU mono instances); see ioChanged().
     int activeChannels = DAF_PLUGIN_NUM_INPUTS;
     int lastLatency = -1;

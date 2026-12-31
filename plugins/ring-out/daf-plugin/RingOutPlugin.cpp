@@ -21,6 +21,7 @@
 #include "DafPlugin.hpp"
 #include "RingOutAccess.hpp"
 #include "RingOutDSP.hpp"
+#include "DuskBlockGuard.hpp"
 #include "RingOutParams.hpp"
 #include "RingOutVersion.hpp"
 #include "util/CrashLog.hpp"
@@ -277,6 +278,7 @@ protected:
     void activate() override
     {
         dsp.prepare(getSampleRate(), (int)getBufferSize());
+        guard.prepare((int)getBufferSize());
         pushAllParams();
     }
 
@@ -298,7 +300,9 @@ protected:
     //--- audio -------------------------------------------------------------------
     void run(const float** inputs, float** outputs, uint32_t frames) override
     {
-        dsp.processBlock(inputs, outputs, activeChannels, (int)frames);
+        dsp.processBlock(guard.input(inputs, activeChannels, (int)frames), outputs, activeChannels, (int)frames);
+        if (!guard.output(outputs, activeChannels, (int)frames))
+            dsp.reset();
         // DAF triggers retain the written value until run(), then return to
         // their default. Only retire their host-facing pulse: the engine owns
         // LEARN/CATCH lifetimes, and replaying a setter here would act on it.
@@ -325,6 +329,8 @@ private:
     // mutable: DAF declares getState() const, but reading the table back for a
     // save may apply a RESET that was deferred under lock contention.
     mutable duskaudio::RingOutDSP dsp;
+    // A sample that isn't a finite number would stay in the engine's memory.
+    duskaudio::BlockGuard<2> guard;
     int activeChannels = DAF_PLUGIN_NUM_INPUTS;
     std::atomic<float> values[kParamCount] = {};
 
